@@ -1,0 +1,39 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { HealthService } from './services/health.service';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+})
+export class App implements OnInit {
+
+  private healthService = inject(HealthService);
+
+  title = 'E-Commerce Application';
+  apiStatus = 'Checking API...';
+  databaseStatus = 'Checking database...';
+
+  ngOnInit(): void {
+    this.healthService.checkApi().subscribe({
+      next: (response) => {
+        this.apiStatus = response.status;
+      },
+      error: () => {
+        this.apiStatus = 'API connection failed';
+      }
+    });
+
+    this.healthService.checkDatabase().subscribe({
+      next: (response) => {
+        this.databaseStatus = response.status;
+      },
+      error: () => {
+        this.databaseStatus = 'Database connection failed';
+      }
+    });
+  }
+}
