@@ -1,0 +1,34 @@
+<app-page-title
+  title="Categories"
+  subtitle="Available product categories">
+</app-page-title>
+
+@if (loading) {
+  <p>Loading categories...</p>
+}
+
+@if (error) {
+  <p class="error">{{ error }}</p>
+}
+
+@if (!loading && !error) {
+  @if (categories.length === 0) {
+    <p>No categories available.</p>
+  }
+
+  <div class="category-container">
+    @for (category of categories; track category.id) {
+      <div class="category-card" appHighlight>
+        <h3>{{ category.name }}</h3>
+
+        <p>{{ category.description || 'No description' }}</p>
+
+        <p>Products: {{ category.productCount }}</p>
+
+        <span>
+          {{ category.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    }
+  </div>
+}

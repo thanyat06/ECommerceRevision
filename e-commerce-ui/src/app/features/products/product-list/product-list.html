@@ -1,0 +1,38 @@
+<app-page-title
+  title="Products"
+  subtitle="Explore available products">
+</app-page-title>
+
+@if (loading) {
+  <p>Loading products...</p>
+}
+
+@if (error) {
+  <p class="error">{{ error }}</p>
+}
+
+@if (!loading && !error) {
+  @if (products.length === 0) {
+    <p>No products available.</p>
+  }
+
+  <div class="product-container">
+    @for (product of products; track product.id) {
+      <div class="product-card" appHighlight>
+        <h3>{{ product.name }}</h3>
+
+        <p>{{ product.description | shortDescription:60 }}</p>
+
+        <p>Price: {{ product.price | currency:'INR' }}</p>
+
+        <p>Stock: {{ product.stockQuantity }}</p>
+
+        <p>Category: {{ product.categoryName }}</p>
+
+        <span>
+          {{ product.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    }
+  </div>
+}
