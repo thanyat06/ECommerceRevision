@@ -1,0 +1,79 @@
+<div class="container min-vh-100 d-flex align-items-center justify-content-center">
+  <div class="card shadow p-4" style="width: 100%; max-width: 430px;">
+
+    <h2 class="text-center mb-2">Create Account</h2>
+
+    <p class="text-center text-secondary mb-4">
+      Join our E-Commerce platform
+    </p>
+
+    @if (error()) {
+      <div class="alert alert-danger">
+        {{ error() }}
+      </div>
+    }
+
+    <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+
+      <div class="mb-3">
+        <label class="form-label">Full Name</label>
+
+        <input
+          type="text"
+          class="form-control"
+          name="fullName"
+          [(ngModel)]="fullName"
+          required
+          minlength="3"
+          placeholder="Enter full name">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+
+        <input
+          type="email"
+          class="form-control"
+          name="email"
+          [(ngModel)]="email"
+          required
+          email
+          placeholder="Enter email">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+
+        <input
+          type="password"
+          class="form-control"
+          name="password"
+          [(ngModel)]="password"
+          required
+          minlength="8"
+          placeholder="Minimum 8 characters">
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary w-100"
+        [disabled]="loading() || registerForm.invalid">
+
+        @if (loading()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          Registering...
+        } @else {
+          Register
+        }
+
+      </button>
+
+    </form>
+
+    <p class="text-center mt-3 mb-0">
+      Already registered?
+      <a routerLink="/login">Login</a>
+    </p>
+
+  </div>
+</div>

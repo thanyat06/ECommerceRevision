@@ -24,7 +24,7 @@ describe('App Component', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent)
-      .toContain('E-Commerce Application');
+      .toContain('E-Commerce');
   });
 
   it('should display Products and Categories navigation', () => {

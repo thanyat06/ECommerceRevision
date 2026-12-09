@@ -1,15 +1,17 @@
-<header class="navbar">
-  <h2>{{ title }}</h2>
+<header class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+  <a class="navbar-brand" routerLink="/products">
+    E-Commerce
+  </a>
 
-  <nav>
-    <a routerLink="/products" routerLinkActive="active"
-       class="nav-link">Products</a>
+  <nav class="d-flex gap-3">
+    <a routerLink="/products" class="nav-link">Products</a>
 
-    <a routerLink="/categories" routerLinkActive="active"
-       class="nav-link">Categories</a>
+    <a routerLink="/categories" class="nav-link">Categories</a>
+
+    <a routerLink="/login" class="nav-link">Login</a>
+
+    <a routerLink="/register" class="nav-link">Register</a>
   </nav>
 </header>
 
-<main class="container">
-  <router-outlet></router-outlet>
-</main>
+<router-outlet></router-outlet>

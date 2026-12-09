@@ -1,0 +1,65 @@
+<div class="container min-vh-100 d-flex align-items-center justify-content-center">
+  <div class="card shadow p-4" style="width: 100%; max-width: 430px;">
+
+    <h2 class="text-center mb-2">Welcome Back</h2>
+
+    <p class="text-center text-secondary mb-4">
+      Login to your E-Commerce account
+    </p>
+
+    @if (error()) {
+      <div class="alert alert-danger">
+        {{ error() }}
+      </div>
+    }
+
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+
+        <input
+          type="email"
+          class="form-control"
+          name="email"
+          [(ngModel)]="email"
+          required
+          email
+          placeholder="Enter email">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+
+        <input
+          type="password"
+          class="form-control"
+          name="password"
+          [(ngModel)]="password"
+          required
+          placeholder="Enter password">
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary w-100"
+        [disabled]="loading() || loginForm.invalid">
+
+        @if (loading()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          Logging in...
+        } @else {
+          Login
+        }
+
+      </button>
+
+    </form>
+
+    <p class="text-center mt-3 mb-0">
+      Don't have an account?
+      <a routerLink="/register">Register</a>
+    </p>
+
+  </div>
+</div>
