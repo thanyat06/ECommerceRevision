@@ -1,0 +1,13 @@
+.order-card {
+  border-radius: 14px;
+  transition: transform 0.2s ease;
+}
+
+.order-card:hover {
+  transform: translateY(-2px);
+}
+
+.empty-orders {
+  background: white;
+  border-radius: 14px;
+}

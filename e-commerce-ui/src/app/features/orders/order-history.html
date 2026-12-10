@@ -1,0 +1,67 @@
+<div class="container py-5">
+  <h2 class="fw-bold mb-4">My Orders</h2>
+
+  @if (orderService.loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="text-secondary mt-2">Loading orders...</p>
+    </div>
+  } @else if (orderService.error()) {
+    <div class="alert alert-danger">
+      {{ orderService.error() }}
+    </div>
+  } @else if (orderService.orders().length === 0) {
+    <div class="empty-orders text-center py-5">
+      <h5>No orders yet</h5>
+      <p class="text-secondary">Your placed orders will appear here.</p>
+    </div>
+  } @else {
+    <div class="row g-3">
+      @for (order of orderService.orders(); track order.orderId) {
+        <div class="col-12">
+          <div class="card border-0 shadow-sm order-card">
+            <div class="card-body p-4">
+              <div class="row align-items-center g-3">
+                <div class="col-md-3">
+                  <small class="text-secondary">Order ID</small>
+                  <h6 class="fw-bold">#{{ order.orderId }}</h6>
+                </div>
+
+                <div class="col-md-3">
+                  <small class="text-secondary">Order Date</small>
+                  <p class="mb-0">
+                    {{ order.orderDate | date:'mediumDate' }}
+                  </p>
+                </div>
+
+                <div class="col-md-2">
+                  <small class="text-secondary">Total</small>
+                  <p class="fw-bold mb-0">
+                    {{ order.totalAmount | currency:'INR' }}
+                  </p>
+                </div>
+
+                <div class="col-md-2">
+                  <small class="text-secondary">Status</small>
+                  <p class="mb-0">
+                    <span class="badge bg-primary">
+                      {{ order.orderStatus }}
+                    </span>
+                  </p>
+                </div>
+
+                <div class="col-md-2">
+                  <a
+                    class="btn btn-outline-primary btn-sm"
+                    [routerLink]="['/orders', order.orderId]">
+                    View Details
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,25 @@
+.checkout-container {
+  max-width: 1150px;
+}
+
+.checkout-container .card {
+  border-radius: 14px;
+}
+
+.checkout-container .form-control {
+  min-height: 44px;
+}
+
+.checkout-container .form-control:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+}
+
+.checkout-summary {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.checkout-summary .btn {
+  border-radius: 9px;
+}

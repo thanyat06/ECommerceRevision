@@ -95,6 +95,31 @@ export const routes: Routes = [
   },
 
   {
+  path: 'checkout',
+  loadComponent: () =>
+    import('./features/checkout/checkout')
+      .then(m => m.CheckoutComponent),
+  canActivate: [authGuard, roleGuard],
+  data: { roles: ['Customer'] }
+  },
+  {
+    path: 'orders',
+    loadComponent: () =>
+      import('./features/orders/order-history')
+        .then(m => m.OrderHistoryComponent),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Customer'] }
+  },
+  {
+    path: 'orders/:orderId',
+    loadComponent: () =>
+      import('./features/orders/order-detail')
+        .then(m => m.OrderDetailComponent),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Customer'] }
+  },
+  
+  {
     path: '**',
     redirectTo: 'products'
   }

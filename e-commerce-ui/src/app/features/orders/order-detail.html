@@ -1,0 +1,65 @@
+<div class="container py-5">
+  <a routerLink="/orders" class="text-decoration-none">
+    ← Back to Orders
+  </a>
+
+  @if (orderService.loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+  } @else if (orderService.error()) {
+    <div class="alert alert-danger mt-4">
+      {{ orderService.error() }}
+    </div>
+  } @else if (orderService.selectedOrder(); as order) {
+    <div class="card border-0 shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h3 class="fw-bold">Order #{{ order.orderId }}</h3>
+
+        <p class="text-secondary">
+          Placed {{ order.orderDate | date:'medium' }}
+        </p>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <small class="text-secondary">Order Status</small>
+            <h6>{{ order.orderStatus }}</h6>
+          </div>
+
+          <div class="col-md-4">
+            <small class="text-secondary">Payment Method</small>
+            <h6>{{ order.paymentMethod }}</h6>
+          </div>
+
+          <div class="col-md-4">
+            <small class="text-secondary">Payment Status</small>
+            <h6>{{ order.paymentStatus }}</h6>
+          </div>
+        </div>
+
+        <h5 class="fw-bold">Items</h5>
+
+        @for (item of order.items; track item.productId) {
+          <div class="d-flex justify-content-between border-bottom py-3">
+            <div>
+              <h6 class="mb-1">{{ item.productName }}</h6>
+              <small class="text-secondary">
+                {{ item.quantity }} ×
+                {{ item.unitPrice | currency:'INR' }}
+              </small>
+            </div>
+
+            <strong>{{ item.subtotal | currency:'INR' }}</strong>
+          </div>
+        }
+
+        <div class="text-end mt-4">
+          <small class="text-secondary">Total Amount</small>
+          <h4 class="fw-bold">
+            {{ order.totalAmount | currency:'INR' }}
+          </h4>
+        </div>
+      </div>
+    </div>
+  }
+</div>

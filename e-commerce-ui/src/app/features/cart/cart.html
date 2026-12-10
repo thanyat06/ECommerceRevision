@@ -1,3 +1,4 @@
+
 <div class="container py-5">
   <h2 class="fw-bold mb-4">Shopping Cart</h2>
 
@@ -70,9 +71,11 @@
                 <span>₹{{ cart.totalAmount }}</span>
               </div>
 
-              <p class="text-secondary small mt-3 mb-0">
-                Checkout is not included in Day 4.
-              </p>
+              <a
+                routerLink="/checkout"
+                class="btn btn-primary w-100 mt-3">
+                Proceed to Checkout
+              </a>
             </div>
           </div>
         </div>

@@ -1,0 +1,163 @@
+<div class="container py-5 checkout-container">
+  <div class="mb-4">
+    <h2 class="fw-bold">Checkout</h2>
+    <p class="text-secondary">
+      Enter your delivery details and payment method.
+    </p>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">
+      {{ error() }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">Delivery Information</h5>
+
+            <div class="mb-3">
+              <label class="form-label">Full Name</label>
+              <input
+                class="form-control"
+                formControlName="fullName"
+                placeholder="Enter your full name">
+
+              @if (fullName?.touched && fullName?.invalid) {
+                <small class="text-danger">
+                  Enter a valid name.
+                </small>
+              }
+            </div>
+
+            <div formArrayName="addressLines">
+              <div class="mb-3">
+                <label class="form-label">Address Line 1</label>
+                <input
+                  class="form-control"
+                  [formControlName]="0"
+                  placeholder="House number, street">
+
+                @if (addressLines.at(0).touched &&
+                     addressLines.at(0).invalid) {
+                  <small class="text-danger">
+                    Address is required.
+                  </small>
+                }
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Address Line 2</label>
+                <input
+                  class="form-control"
+                  [formControlName]="1"
+                  placeholder="Area or landmark (optional)">
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">City</label>
+                <input class="form-control" formControlName="city">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">State</label>
+                <input class="form-control" formControlName="state">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Postal Code</label>
+                <input
+                  class="form-control"
+                  formControlName="postalCode"
+                  maxlength="6"
+                  inputmode="numeric">
+
+                @if (postalCode?.touched && postalCode?.invalid) {
+                  <small class="text-danger">
+                    Enter a valid 6-digit postal code.
+                  </small>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-4">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Payment Method</h5>
+
+            <div class="form-check mb-3">
+              <input
+                class="form-check-input"
+                type="radio"
+                value="UPI"
+                formControlName="paymentMethod"
+                id="upi">
+
+              <label class="form-check-label" for="upi">
+                UPI (Simulation)
+              </label>
+            </div>
+
+            <div class="form-check mb-3">
+              <input
+                class="form-check-input"
+                type="radio"
+                value="Card"
+                formControlName="paymentMethod"
+                id="card">
+
+              <label class="form-check-label" for="card">
+                Card (Simulation)
+              </label>
+            </div>
+
+            <div class="form-check">
+              <input
+                class="form-check-input"
+                type="radio"
+                value="CashOnDelivery"
+                formControlName="paymentMethod"
+                id="cod">
+
+              <label class="form-check-label" for="cod">
+                Cash on Delivery
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm checkout-summary">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Place Your Order</h5>
+
+            <p class="text-secondary small">
+              The server calculates the final amount using current
+              product prices and available stock.
+            </p>
+
+            <button
+              class="btn btn-primary w-100 py-2"
+              type="submit"
+              [disabled]="loading()">
+
+              @if (loading()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Processing...
+              } @else {
+                Place Order
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
