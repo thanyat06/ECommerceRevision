@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 
 import { authGuard } from './guards/auth.guard';
@@ -72,6 +73,25 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/unauthorized/unauthorized')
         .then(m => m.Unauthorized)
+  },
+
+  // Day 4 - Product Catalogue
+  {
+    path: 'catalogue',
+    loadComponent: () =>
+      import('./features/products/product-catalogue/product-catalogue')
+        .then(m => m.ProductCatalogue),
+    canActivate: [authGuard]
+  },
+
+  // Day 4 - Customer Cart
+  {
+    path: 'cart',
+    loadComponent: () =>
+      import('./features/cart/cart')
+        .then(m => m.CartComponent),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Customer'] }
   },
 
   {

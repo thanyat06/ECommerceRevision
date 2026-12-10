@@ -16,4 +16,6 @@ public interface IProductService
         int id, UpdateProductDto dto);
 
     Task<bool> DeleteAsync(int id);
+
+    Task<PagedProductResponseDto> SearchAsync(ProductSearchDto search);
 }

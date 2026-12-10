@@ -18,6 +18,10 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<ApplicationUser> ApplicationUsers { get; set; }
 
+    public DbSet<Cart> Carts => Set<Cart>();
+
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -65,13 +69,16 @@ public class ApplicationDbContext : DbContext
             entity.Property(p => p.CreatedAt)
                 .IsRequired();
 
-            entity.HasCheckConstraint(
-                "CK_Products_Price",
-                "[Price] > 0");
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Products_Price",
+                    "[Price] > 0");
 
-            entity.HasCheckConstraint(
-                "CK_Products_StockQuantity",
-                "[StockQuantity] >= 0");
+                table.HasCheckConstraint(
+                    "CK_Products_StockQuantity",
+                    "[StockQuantity] >= 0");
+            });
 
             entity.HasOne(p => p.Category)
                 .WithMany(c => c.Products)
@@ -108,6 +115,49 @@ public class ApplicationDbContext : DbContext
 
             entity.Property(x => x.CreatedAt)
                 .IsRequired();
+        });
+
+        // Cart configuration
+        modelBuilder.Entity<Cart>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasIndex(x => x.UserId)
+                .IsUnique();
+
+            entity.HasOne(x => x.User)
+                .WithOne(x => x.Cart)
+                .HasForeignKey<Cart>(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // CartItem configuration
+        modelBuilder.Entity<CartItem>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasIndex(x => new { x.CartId, x.ProductId })
+                .IsUnique();
+
+            entity.Property(x => x.Quantity)
+                .IsRequired();
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_CartItems_Quantity",
+                    "[Quantity] > 0");
+            });
+
+            entity.HasOne(x => x.Cart)
+                .WithMany(x => x.CartItems)
+                .HasForeignKey(x => x.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.Product)
+                .WithMany()
+                .HasForeignKey(x => x.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

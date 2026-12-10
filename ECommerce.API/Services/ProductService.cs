@@ -153,4 +153,42 @@ public class ProductService : IProductService
             CreatedAt = product.CreatedAt
         };
     }
+
+    public async Task<PagedProductResponseDto> SearchAsync(
+    ProductSearchDto search)
+    {
+    if (search.MinPrice.HasValue &&
+        search.MaxPrice.HasValue &&
+        search.MinPrice > search.MaxPrice)
+    {
+        throw new ArgumentException(
+            "Minimum price cannot exceed maximum price.");
+    }
+
+    var (products, totalCount) =
+        await _productRepository.SearchAsync(search);
+
+    var pageNumber = Math.Max(1, search.PageNumber);
+    var pageSize = Math.Clamp(search.PageSize, 1, 50);
+
+    return new PagedProductResponseDto
+    {
+        Products = products.Select(p => new ProductResponseDto
+        {
+            Id = p.Id,
+            Name = p.Name,
+            Description = p.Description,
+            Price = p.Price,
+            StockQuantity = p.StockQuantity,
+            CategoryId = p.CategoryId,
+            CategoryName = p.Category.Name,
+            IsActive = p.IsActive,
+            CreatedAt = p.CreatedAt
+        }),
+        PageNumber = pageNumber,
+        PageSize = pageSize,
+        TotalCount = totalCount,
+        TotalPages = (int)Math.Ceiling((double)totalCount / pageSize)
+    };
+    }
 }

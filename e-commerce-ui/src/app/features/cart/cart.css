@@ -1,0 +1,13 @@
+.cart-item-card,
+.cart-summary {
+  border-radius: 14px;
+}
+
+.cart-summary {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.cart-item-card .card-body {
+  padding: 1.25rem;
+}

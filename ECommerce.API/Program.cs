@@ -60,6 +60,9 @@ builder.Services.AddScoped<
     IProductService,
     ProductService>();
 
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICartService, CartService>();
+
 // CORS Configuration
 builder.Services.AddCors(options =>
 {

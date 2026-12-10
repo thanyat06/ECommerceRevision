@@ -102,4 +102,22 @@ public class ProductsController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    [HttpGet("search")]
+    public async Task<IActionResult> Search(
+    [FromQuery] ProductSearchDto search)
+    {
+        try
+        {
+            if (search.MinPrice < 0 || search.MaxPrice < 0)
+                return BadRequest("Price cannot be negative.");
+
+            var result = await _service.SearchAsync(search);
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }
