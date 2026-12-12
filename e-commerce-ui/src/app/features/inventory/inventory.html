@@ -1,0 +1,248 @@
+
+<div class="container-fluid py-4 inventory-page">
+
+  <div class="d-flex flex-wrap justify-content-between
+              align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Inventory Management</h2>
+      <p class="text-muted mb-0">
+        Monitor stock and adjust product quantities.
+      </p>
+    </div>
+
+    <button
+      class="btn btn-outline-primary"
+      (click)="refresh()"
+      [disabled]="inventoryService.loading()">
+      Refresh Inventory
+    </button>
+  </div>
+
+  <div class="row g-3 mb-4">
+
+    <div class="col-12 col-md-6">
+      <div class="card inventory-summary-card">
+        <div class="card-body">
+          <p class="text-muted mb-1">Total Products</p>
+          <h3 class="fw-bold mb-0">
+            {{ inventoryService.inventory().length }}
+          </h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <div class="card inventory-summary-card">
+        <div class="card-body">
+          <p class="text-muted mb-1">Low Stock Products</p>
+          <h3 class="fw-bold text-danger mb-0">
+            {{ lowStockCount() }}
+          </h3>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card inventory-card mb-4">
+    <div class="card-header bg-white py-3">
+      <h5 class="fw-bold mb-0">Adjust Stock</h5>
+    </div>
+
+    <div class="card-body">
+      <form
+        [formGroup]="adjustmentForm"
+        (ngSubmit)="submitAdjustment()">
+
+        <div class="row g-3">
+
+          <div class="col-12 col-lg-4">
+            <label class="form-label">Product</label>
+
+            <select
+              class="form-select"
+              formControlName="productId">
+
+              <option [ngValue]="null">Select product</option>
+
+              <option
+                *ngFor="let item of inventoryService.inventory()"
+                [ngValue]="item.productId">
+                {{ item.productName }} (Stock: {{ item.stockQuantity }})
+              </option>
+
+            </select>
+
+            <small
+              class="text-danger"
+              *ngIf="
+                adjustmentForm.controls.productId.touched &&
+                adjustmentForm.controls.productId.invalid
+              ">
+              Select a product.
+            </small>
+          </div>
+
+          <div class="col-12 col-lg-3">
+            <label class="form-label">
+              Quantity Change
+            </label>
+
+            <input
+              type="number"
+              class="form-control"
+              formControlName="quantityChange"
+              placeholder="Example: 10 or -2">
+
+            <small class="text-muted">
+              Positive adds stock. Negative removes stock.
+            </small>
+
+            <small
+              class="text-danger d-block"
+              *ngIf="
+                adjustmentForm.controls.quantityChange.touched &&
+                adjustmentForm.controls.quantityChange.invalid
+              ">
+              Enter a non-zero whole number.
+            </small>
+          </div>
+
+          <div class="col-12 col-lg-3">
+            <label class="form-label">Reason</label>
+
+            <input
+              type="text"
+              class="form-control"
+              formControlName="reason"
+              placeholder="Reason for adjustment">
+
+            <small
+              class="text-danger"
+              *ngIf="
+                adjustmentForm.controls.reason.touched &&
+                adjustmentForm.controls.reason.invalid
+              ">
+              Enter a reason with at least 3 characters.
+            </small>
+          </div>
+
+          <div class="col-12 col-lg-2 d-flex align-items-end">
+            <button
+              type="submit"
+              class="btn btn-primary w-100"
+              [disabled]="inventoryService.adjusting()">
+              {{ inventoryService.adjusting() ? 'Updating...' : 'Update Stock' }}
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div
+    *ngIf="inventoryService.error()"
+    class="alert alert-danger">
+    {{ inventoryService.error() }}
+  </div>
+
+  <div class="card inventory-card">
+    <div class="card-header bg-white py-3">
+      <div class="row g-3 align-items-center">
+
+        <div class="col-12 col-md">
+          <h5 class="fw-bold mb-0">Product Stock</h5>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search product or category..."
+            (input)="onSearch($any($event.target).value)">
+        </div>
+
+        <div class="col-12 col-md-auto">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="lowStockOnly"
+              (change)="onLowStockChange($any($event.target).checked)">
+
+            <label class="form-check-label" for="lowStockOnly">
+              Low stock only
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div *ngIf="inventoryService.loading()" class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="text-muted mt-2 mb-0">Loading inventory...</p>
+    </div>
+
+    <div
+      class="table-responsive"
+      *ngIf="!inventoryService.loading()">
+
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Available Stock</th>
+            <th>Reorder Level</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of filteredInventory()">
+
+            <td class="fw-semibold">
+              {{ item.productName }}
+            </td>
+
+            <td>{{ item.categoryName }}</td>
+
+            <td>
+              {{ item.price | currency:'INR':'symbol' }}
+            </td>
+
+            <td>{{ item.stockQuantity }}</td>
+
+            <td>{{ item.reorderLevel }}</td>
+
+            <td>
+              <span
+                *ngIf="item.isLowStock"
+                class="badge bg-danger-subtle text-danger">
+                Low Stock
+              </span>
+
+              <span
+                *ngIf="!item.isLowStock"
+                class="badge bg-success-subtle text-success">
+                Available
+              </span>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="filteredInventory().length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              No products found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>

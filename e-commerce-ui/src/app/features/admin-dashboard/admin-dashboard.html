@@ -1,0 +1,193 @@
+<div class="container-fluid py-4 dashboard-page">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+      <p class="text-muted mb-0">
+        Overview of your store performance
+      </p>
+    </div>
+
+    <button
+      class="btn btn-outline-primary"
+      (click)="dashboardService.loadDashboard()"
+      [disabled]="dashboardService.loading()">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Refresh
+    </button>
+  </div>
+
+  <div *ngIf="dashboardService.loading()" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-2 text-muted">Loading dashboard...</p>
+  </div>
+
+  <div *ngIf="dashboardService.error()"
+       class="alert alert-danger">
+    {{ dashboardService.error() }}
+  </div>
+
+  <ng-container *ngIf="dashboardService.dashboard() as data">
+
+    <div class="row g-4 mb-4">
+
+      <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <div class="dashboard-icon bg-primary-subtle text-primary">
+              <i class="bi bi-box-seam"></i>
+            </div>
+            <p class="text-muted mb-1">Total Products</p>
+            <h3 class="fw-bold">{{ data.totalProducts }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <div class="dashboard-icon bg-success-subtle text-success">
+              <i class="bi bi-people"></i>
+            </div>
+            <p class="text-muted mb-1">Total Users</p>
+            <h3 class="fw-bold">{{ data.totalUsers }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <div class="dashboard-icon bg-info-subtle text-info">
+              <i class="bi bi-receipt"></i>
+            </div>
+            <p class="text-muted mb-1">Total Orders</p>
+            <h3 class="fw-bold">{{ data.totalOrders }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <div class="dashboard-icon bg-warning-subtle text-warning">
+              <i class="bi bi-currency-rupee"></i>
+            </div>
+            <p class="text-muted mb-1">Total Revenue</p>
+            <h3 class="fw-bold">
+              {{ data.totalRevenue | currency:'INR':'symbol':'1.0-2' }}
+            </h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <div class="dashboard-icon bg-danger-subtle text-danger">
+              <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <p class="text-muted mb-1">Low Stock Products</p>
+            <h3 class="fw-bold">{{ data.lowStockProducts }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <div class="dashboard-icon bg-secondary-subtle text-secondary">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <p class="text-muted mb-1">Pending Orders</p>
+            <h3 class="fw-bold">{{ data.pendingOrders }}</h3>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row g-4">
+
+      <div class="col-12 col-xl-7">
+        <div class="card dashboard-table-card h-100">
+          <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Recent Orders</h5>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let order of data.recentOrders">
+                  <td>#{{ order.orderId }}</td>
+                  <td>{{ order.orderDate | date:'mediumDate' }}</td>
+                  <td>
+                    {{ order.totalAmount | currency:'INR':'symbol' }}
+                  </td>
+                  <td>
+                    <span class="badge bg-primary-subtle text-primary">
+                      {{ order.orderStatus }}
+                    </span>
+                  </td>
+                </tr>
+
+                <tr *ngIf="data.recentOrders.length === 0">
+                  <td colspan="4" class="text-center text-muted py-4">
+                    No orders available.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-5">
+        <div class="card dashboard-table-card h-100">
+          <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Top Selling Products</h5>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Sold</th>
+                  <th>Sales</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let product of data.topSellingProducts">
+                  <td>{{ product.productName }}</td>
+                  <td>{{ product.totalQuantitySold }}</td>
+                  <td>
+                    {{ product.totalSales | currency:'INR':'symbol' }}
+                  </td>
+                </tr>
+
+                <tr *ngIf="data.topSellingProducts.length === 0">
+                  <td colspan="3" class="text-center text-muted py-4">
+                    No sales available.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </ng-container>
+</div>

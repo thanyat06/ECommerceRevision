@@ -60,7 +60,6 @@ public class OrderRepository : IOrderRepository
                         $"Insufficient stock for {product.Name}.");
                 }
 
-                // Use the current database price, not a client price.
                 var orderItem = new OrderItem
                 {
                     ProductId = product.Id,
@@ -72,6 +71,9 @@ public class OrderRepository : IOrderRepository
                 order.OrderItems.Add(orderItem);
 
                 total += orderItem.UnitPrice * orderItem.Quantity;
+
+                // Capture stock before deduction.
+                var quantityBefore = product.StockQuantity;
 
                 // Atomically deduct stock only if sufficient stock remains.
                 var updatedRows = await _context.Products
@@ -89,6 +91,19 @@ public class OrderRepository : IOrderRepository
                     throw new InvalidOperationException(
                         $"Insufficient stock for {product.Name}.");
                 }
+
+                // Record inventory movement after successful deduction.
+                _context.Inventories.Add(new Inventory
+                {
+                    ProductId = product.Id,
+                    QuantityBefore = quantityBefore,
+                    QuantityAfter = quantityBefore - item.Quantity,
+                    QuantityChanged = -item.Quantity,
+                    AdjustmentType = "Sale",
+                    Reason = $"Stock deducted for order #{order.Id}",
+                    AdjustedByUserId = order.UserId.ToString(),
+                    CreatedAt = DateTime.UtcNow
+                });
             }
 
             order.TotalAmount = total;
@@ -99,7 +114,7 @@ public class OrderRepository : IOrderRepository
 
             _context.Orders.Add(order);
 
-            // Save order and payment within the transaction.
+            // Save order, payment and inventory movements.
             await _context.SaveChangesAsync();
 
             // Remove purchased cart items, but retain the cart.
@@ -186,7 +201,26 @@ public class OrderRepository : IOrderRepository
                     .FirstOrDefaultAsync(p => p.Id == item.ProductId);
 
                 if (product is not null)
+                {
+                    // Capture stock before restoration.
+                    var quantityBefore = product.StockQuantity;
+
+                    // Restore product stock.
                     product.StockQuantity += item.Quantity;
+
+                    // Record inventory movement after restoration.
+                    _context.Inventories.Add(new Inventory
+                    {
+                        ProductId = item.ProductId,
+                        QuantityBefore = quantityBefore,
+                        QuantityAfter = product.StockQuantity,
+                        QuantityChanged = item.Quantity,
+                        AdjustmentType = "Cancellation",
+                        Reason = $"Stock restored for cancelled order #{order.Id}",
+                        AdjustedByUserId = order.UserId.ToString(),
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
             }
 
             order.OrderStatus =

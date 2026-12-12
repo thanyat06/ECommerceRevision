@@ -28,6 +28,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Payment> Payments => Set<Payment>();
 
+    public DbSet<Inventory> Inventories { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -244,6 +246,32 @@ public class ApplicationDbContext : DbContext
                 .WithOne(x => x.Payment)
                 .HasForeignKey<Payment>(x => x.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Product>()
+            .Property(p => p.ReorderLevel)
+            .HasDefaultValue(5);
+
+        modelBuilder.Entity<Inventory>(entity =>
+        {
+            entity.HasKey(i => i.Id);
+
+            entity.Property(i => i.AdjustmentType)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(i => i.Reason)
+                .HasMaxLength(250)
+                .IsRequired();
+
+            entity.HasIndex(i => i.ProductId);
+
+            entity.HasIndex(i => i.CreatedAt);
+
+            entity.HasOne(i => i.Product)
+                .WithMany()
+                .HasForeignKey(i => i.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

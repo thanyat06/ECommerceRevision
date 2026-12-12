@@ -1,0 +1,53 @@
+.inventory-page {
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+.inventory-card,
+.inventory-summary-card {
+  border: 1px solid #e9edf5;
+  border-radius: 14px;
+  box-shadow: 0 3px 14px rgba(20, 35, 60, 0.04);
+  overflow: hidden;
+}
+
+.inventory-summary-card .card-body {
+  padding: 22px;
+}
+
+.inventory-card .card-body {
+  padding: 24px;
+}
+
+.inventory-card .table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 14px 16px;
+}
+
+.inventory-card .table td {
+  padding: 14px 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.inventory-card .form-control,
+.inventory-card .form-select {
+  min-height: 42px;
+  border-color: #dce2eb;
+}
+
+.inventory-card .form-control:focus,
+.inventory-card .form-select:focus {
+  border-color: #86a9f5;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.1);
+}
+
+@media (max-width: 576px) {
+  .inventory-card .card-body {
+    padding: 16px;
+  }
+}

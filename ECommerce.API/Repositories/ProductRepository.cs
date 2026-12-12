@@ -46,6 +46,23 @@ public class ProductRepository : IProductRepository
 
         await _context.SaveChangesAsync();
 
+        // Record initial stock after the product ID is generated.
+        if (product.StockQuantity > 0)
+        {
+            _context.Inventories.Add(new Inventory
+            {
+                ProductId = product.Id,
+                QuantityBefore = 0,
+                QuantityAfter = product.StockQuantity,
+                QuantityChanged = product.StockQuantity,
+                AdjustmentType = "InitialStock",
+                Reason = "Initial product stock",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+        }
+
         return product;
     }
 

@@ -24,4 +24,6 @@ public class Product
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public int ReorderLevel { get; set; } = 5;
 }

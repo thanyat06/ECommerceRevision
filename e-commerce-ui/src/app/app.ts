@@ -1,19 +1,37 @@
 
-import { Component, OnInit, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import {
+  Component,
+  OnInit,
+  inject
+} from '@angular/core';
+
+import { CommonModule } from '@angular/common';
+
+import {
+  RouterLink,
+  RouterOutlet
+} from '@angular/router';
 
 import { HealthService } from './services/health.service';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  imports: [
+    CommonModule,
+    RouterLink,
+    RouterOutlet
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App implements OnInit {
 
   private healthService = inject(HealthService);
+
+  // Available inside app.html
+  authService = inject(AuthService);
 
   title = 'E-Commerce Application';
 

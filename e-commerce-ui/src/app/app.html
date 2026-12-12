@@ -11,6 +11,27 @@
     <a routerLink="/login" class="nav-link">Login</a>
 
     <a routerLink="/register" class="nav-link">Register</a>
+
+    <a routerLink="/products" routerLinkActive="active" class="nav-link">Products</a>
+
+    <a routerLink="/categories" routerLinkActive="active" class="nav-link">Categories</a>
+
+<!-- Admin Navigation -->
+<a
+  *ngIf="authService.userRole() === 'Admin'"
+  routerLink="/admin/dashboard"
+  routerLinkActive="active"
+  class="nav-link">
+  Dashboard
+</a>
+
+<a
+  *ngIf="authService.userRole() === 'Admin'"
+  routerLink="/admin/inventory"
+  routerLinkActive="active"
+  class="nav-link">
+  Inventory
+</a>
   </nav>
 </header>
 
