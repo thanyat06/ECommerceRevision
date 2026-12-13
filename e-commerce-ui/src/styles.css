@@ -26,3 +26,64 @@ button,
   background-color: #1d4ed8;
   border-color: #1d4ed8;
 }
+
+/* Global loading indicator */
+
+.global-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #0d6efd 0%,
+    #69a7ff 50%,
+    #0d6efd 100%
+  );
+  background-size: 200% 100%;
+  animation: loading-progress 1.4s linear infinite;
+  z-index: 1100;
+}
+
+@keyframes loading-progress {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Global notifications */
+
+.notification-container {
+  position: relative;
+  z-index: 1050;
+  padding-top: 12px;
+}
+
+.notification-container .alert {
+  border-radius: 10px;
+}
+
+/* Accessible keyboard focus */
+
+:focus-visible {
+  outline: 3px solid #0d6efd;
+  outline-offset: 3px;
+}
+
+/* Avoid motion for users who request reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

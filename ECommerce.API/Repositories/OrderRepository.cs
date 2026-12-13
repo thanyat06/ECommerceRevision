@@ -2,6 +2,7 @@
 using ECommerce.API.Data;
 using ECommerce.API.Models;
 using ECommerce.API.Repositories.Interfaces;
+using ECommerce.API.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.API.Repositories;
@@ -133,6 +134,7 @@ public class OrderRepository : IOrderRepository
         }
     }
 
+    // Customer order history.
     public async Task<List<Order>> GetOrdersByUserIdAsync(int userId)
     {
         return await _context.Orders
@@ -188,12 +190,25 @@ public class OrderRepository : IOrderRepository
             if (order is null)
                 return false;
 
-            if (order.OrderStatus !=
-                ECommerce.API.Enums.OrderStatus.Confirmed)
+            // Only one request can change Confirmed to Cancelled.
+            var updatedRows = await _context.Orders
+                .Where(o =>
+                    o.Id == orderId &&
+                    o.UserId == userId &&
+                    o.OrderStatus == OrderStatus.Confirmed)
+                .ExecuteUpdateAsync(setters =>
+                    setters.SetProperty(
+                        o => o.OrderStatus,
+                        OrderStatus.Cancelled));
+
+            if (updatedRows == 0)
             {
                 throw new InvalidOperationException(
-                    "Only confirmed orders can be cancelled.");
+                    "Order cannot be cancelled.");
             }
+
+            // Synchronize the tracked entity after ExecuteUpdateAsync.
+            order.OrderStatus = OrderStatus.Cancelled;
 
             foreach (var item in order.OrderItems)
             {
@@ -216,24 +231,22 @@ public class OrderRepository : IOrderRepository
                         QuantityAfter = product.StockQuantity,
                         QuantityChanged = item.Quantity,
                         AdjustmentType = "Cancellation",
-                        Reason = $"Stock restored for cancelled order #{order.Id}",
+                        Reason =
+                            $"Stock restored for cancelled order #{order.Id}",
                         AdjustedByUserId = order.UserId.ToString(),
                         CreatedAt = DateTime.UtcNow
                     });
                 }
             }
 
-            order.OrderStatus =
-                ECommerce.API.Enums.OrderStatus.Cancelled;
-
             if (order.Payment is not null &&
                 order.Payment.PaymentMethod != "CashOnDelivery")
             {
-                order.Payment.PaymentStatus =
-                    ECommerce.API.Enums.PaymentStatus.Refunded;
+                order.Payment.PaymentStatus = PaymentStatus.Refunded;
             }
 
             await _context.SaveChangesAsync();
+
             await transaction.CommitAsync();
 
             return true;

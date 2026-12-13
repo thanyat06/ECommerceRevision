@@ -8,7 +8,7 @@ namespace ECommerce.API.Controllers;
 [Authorize(Roles = "Admin")]
 public class AdminController : ControllerBase
 {
-    [HttpGet("dashboard")]
+    [HttpGet("welcome")]
     public IActionResult Dashboard()
     {
         return Ok(new

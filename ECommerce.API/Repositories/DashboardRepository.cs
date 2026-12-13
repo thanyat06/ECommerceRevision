@@ -1,3 +1,4 @@
+
 using ECommerce.API.Data;
 using ECommerce.API.DTOs.Dashboard;
 using ECommerce.API.Repositories.Interfaces;
@@ -17,30 +18,47 @@ public class DashboardRepository : IDashboardRepository
 
     public async Task<DashboardResponseDto> GetDashboardAsync()
     {
-        var totalProducts = await _context.Products.CountAsync();
+        // Total products.
+        var totalProducts = await _context.Products
+            .AsNoTracking()
+            .CountAsync();
 
-        var totalUsers = await _context.ApplicationUsers.CountAsync();
+        // Total users.
+        var totalUsers = await _context.ApplicationUsers
+            .AsNoTracking()
+            .CountAsync();
 
-        var totalOrders = await _context.Orders.CountAsync();
+        // Total orders.
+        var totalOrders = await _context.Orders
+            .AsNoTracking()
+            .CountAsync();
 
+        // Revenue from completed payments, excluding cancelled orders.
         var totalRevenue = await _context.Payments
+            .AsNoTracking()
             .Where(p =>
                 p.PaymentStatus == PaymentStatus.Completed &&
                 p.Order.OrderStatus != OrderStatus.Cancelled)
             .Select(p => p.Order.TotalAmount)
             .SumAsync();
 
+        // Products that have reached their reorder level.
         var lowStockProducts = await _context.Products
+            .AsNoTracking()
             .CountAsync(p =>
                 p.IsActive &&
                 p.StockQuantity <= p.ReorderLevel);
 
+        // Confirmed and processing orders.
         var pendingOrders = await _context.Orders
+            .AsNoTracking()
             .CountAsync(o =>
                 o.OrderStatus == OrderStatus.Confirmed ||
                 o.OrderStatus == OrderStatus.Processing);
 
+        // Recent orders using DTO projection.
         var recentOrders = await _context.Orders
+            .AsNoTracking()
             .OrderByDescending(o => o.OrderDate)
             .Take(5)
             .Select(o => new RecentOrderDto
@@ -52,8 +70,9 @@ public class DashboardRepository : IDashboardRepository
             })
             .ToListAsync();
 
-        // GROUP BY: aggregate sales quantity and amount by product.
+        // Top-selling products using SQL-translatable aggregation.
         var topSellingProducts = await _context.OrderItems
+            .AsNoTracking()
             .Where(oi =>
                 oi.Order.OrderStatus != OrderStatus.Cancelled)
             .GroupBy(oi => new
@@ -66,7 +85,10 @@ public class DashboardRepository : IDashboardRepository
                 ProductId = group.Key.ProductId,
                 ProductName = group.Key.ProductName,
                 TotalQuantitySold = group.Sum(x => x.Quantity),
-                TotalSales = group.Sum(x => x.Subtotal)
+
+                // Subtotal is calculated/unmapped.
+                // Use mapped columns for EF Core SQL translation.
+                TotalSales = group.Sum(x => x.UnitPrice * x.Quantity)
             })
             .OrderByDescending(x => x.TotalQuantitySold)
             .Take(5)

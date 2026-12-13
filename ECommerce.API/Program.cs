@@ -1,20 +1,23 @@
 
 using System.Security.Claims;
 using System.Text;
-using ECommerce.API.Data;
-using Microsoft.EntityFrameworkCore;
-using Scalar.AspNetCore;
 
 using ECommerce.API.Configuration;
+using ECommerce.API.Data;
 using ECommerce.API.Models;
+using ECommerce.API.Middleware;
 using ECommerce.API.Repositories;
 using ECommerce.API.Repositories.Interfaces;
 using ECommerce.API.Services;
 using ECommerce.API.Services.Interfaces;
+using ECommerce.API.HealthChecks;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,13 +63,16 @@ builder.Services.AddScoped<
     IProductService,
     ProductService>();
 
+// Day 4 - Cart
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
 
+// Day 5 - Orders and Payments
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 
+// Day 6 - Inventory and Dashboard
 builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 
@@ -76,7 +82,7 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 // CORS Configuration
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("Angular", policy =>
+    options.AddPolicy("AngularClient", policy =>
     {
         policy.WithOrigins("http://localhost:4200")
               .AllowAnyHeader()
@@ -84,18 +90,24 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Day 3 - JWT Configuration
+// Health Checks
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
+
+// JWT Configuration
 builder.Services.Configure<JwtOptions>(
     builder.Configuration.GetSection("Jwt"));
 
+// Authentication Repository and Service
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// Password Hashing
 builder.Services.AddScoped<
     IPasswordHasher<ApplicationUser>,
     PasswordHasher<ApplicationUser>>();
 
+// JWT Authentication
 var jwtOptions = builder.Configuration
     .GetSection("Jwt")
     .Get<JwtOptions>()!;
@@ -126,29 +138,66 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+// Logging
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
+
 var app = builder.Build();
 
-// Day 3 - Seed Admin User
-await SeedAdmin.InitializeAsync(
-    app.Services,
-    app.Configuration);
+// Seed Admin User
+// Skip startup seeding during integration tests.
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await SeedAdmin.InitializeAsync(
+        app.Services,
+        app.Configuration);
+}
 
-// Development Configuration
+// OpenAPI and Scalar - Development Only
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
 
-// Middleware
+// Middleware Pipeline
+
+// 1. Global Exception Handling
+app.UseMiddleware<GlobalExceptionMiddleware>();
+
+app.UseMiddleware<SecurityHeadersMiddleware>();
+
+// 2. Request Logging
+app.UseMiddleware<RequestLoggingMiddleware>();
+
+// 3. HSTS - Production
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
+// 4. HTTPS Redirection
 app.UseHttpsRedirection();
 
-app.UseCors("Angular");
+// 5. CORS
+app.UseCors("AngularClient");
 
+// 6. Authentication
 app.UseAuthentication();
+
+// 7. Authorization
 app.UseAuthorization();
 
-// Controller Mapping
+// 8. Health Check Endpoint
+app.MapHealthChecks("/health");
+
+// 9. Controller Mapping
 app.MapControllers();
 
 app.Run();
+
+// Makes Program accessible to WebApplicationFactory.
+public partial class Program
+{
+}

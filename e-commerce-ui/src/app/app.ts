@@ -14,6 +14,8 @@ import {
 
 import { HealthService } from './services/health.service';
 import { AuthService } from './services/auth.service';
+import { GlobalLoadingService } from './services/global-loading.service';
+import { NotificationService } from './services/notification.service';
 
 @Component({
   selector: 'app-root',
@@ -32,6 +34,12 @@ export class App implements OnInit {
 
   // Available inside app.html
   authService = inject(AuthService);
+
+  // Global loading state
+  globalLoading = inject(GlobalLoadingService);
+
+  // Application notifications
+  notifications = inject(NotificationService);
 
   title = 'E-Commerce Application';
 
