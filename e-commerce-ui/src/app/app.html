@@ -1,97 +1,137 @@
-
-<!-- Global Loading Indicator -->
+<!-- Global Loading -->
 @if (globalLoading.isLoading()) {
-  <div
-    class="global-loading-bar"
-    role="progressbar"
-    aria-label="Loading application data">
-  </div>
+<div class="global-loading-bar"
+     role="progressbar"
+     aria-label="Loading application data">
+</div>
 }
 
 <!-- Global Notifications -->
 @if (notifications.message()) {
-  <div
-    class="container-fluid notification-container"
-    aria-live="polite"
-    aria-atomic="true">
+<div class="container-fluid notification-container"
+     aria-live="polite">
 
-    <div
-      class="alert alert-dismissible fade show"
-      [class.alert-danger]="notifications.type() === 'danger'"
-      [class.alert-success]="notifications.type() === 'success'"
-      [class.alert-warning]="notifications.type() === 'warning'"
-      [class.alert-info]="notifications.type() === 'info'"
-      role="alert">
+  <div class="alert alert-dismissible fade show"
+       [class.alert-danger]="notifications.type() === 'danger'"
+       [class.alert-success]="notifications.type() === 'success'"
+       [class.alert-warning]="notifications.type() === 'warning'"
+       [class.alert-info]="notifications.type() === 'info'"
+       role="alert">
 
-      {{ notifications.message() }}
+    {{ notifications.message() }}
 
-      <button
-        type="button"
-        class="btn-close"
-        aria-label="Dismiss notification"
-        (click)="notifications.clear()">
-      </button>
+    <button type="button"
+            class="btn-close"
+            aria-label="Dismiss notification"
+            (click)="notifications.clear()">
+    </button>
 
-    </div>
   </div>
+</div>
 }
 
-<!-- Navigation Bar -->
-<header class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+<!-- Navigation -->
+<header class="navbar navbar-expand-lg navbar-dark bg-dark px-4 py-3">
 
-  <a class="navbar-brand" routerLink="/products">
+  <a class="navbar-brand fw-bold" routerLink="/products">
     E-Commerce
   </a>
 
-  <nav class="d-flex gap-3">
+  <nav class="d-flex flex-wrap align-items-center gap-3">
 
-    <a
-      routerLink="/products"
-      routerLinkActive="active"
-      class="nav-link">
+    <!-- Public navigation -->
+    <a routerLink="/products"
+       routerLinkActive="active"
+       class="nav-link">
       Products
     </a>
 
-    <a
-      routerLink="/categories"
-      routerLinkActive="active"
-      class="nav-link">
+    <a routerLink="/categories"
+       routerLinkActive="active"
+       class="nav-link">
       Categories
     </a>
 
-    <a
-      routerLink="/login"
-      routerLinkActive="active"
-      class="nav-link">
+    <!-- Guest navigation -->
+    @if (!authService.isAuthenticated()) {
+
+    <a routerLink="/login"
+       routerLinkActive="active"
+       class="nav-link">
       Login
     </a>
 
-    <a
-      routerLink="/register"
-      routerLinkActive="active"
-      class="nav-link">
+    <a routerLink="/register"
+       routerLinkActive="active"
+       class="nav-link">
       Register
     </a>
+    }
 
-    <!-- Admin Navigation -->
-    <a
-      *ngIf="authService.userRole() === 'Admin'"
-      routerLink="/admin/dashboard"
-      routerLinkActive="active"
-      class="nav-link">
+    <!-- Customer navigation -->
+    @if (authService.isAuthenticated() &&
+    authService.userRole() === 'Customer') {
+
+    <a routerLink="/customer/dashboard"
+       routerLinkActive="active"
+       class="nav-link">
       Dashboard
     </a>
 
-    <a
-      *ngIf="authService.userRole() === 'Admin'"
-      routerLink="/admin/inventory"
-      routerLinkActive="active"
-      class="nav-link">
+    <a routerLink="/catalogue"
+       routerLinkActive="active"
+       class="nav-link">
+      Catalogue
+    </a>
+
+    <a routerLink="/cart"
+       routerLinkActive="active"
+       class="nav-link">
+      Cart
+    </a>
+
+    <a routerLink="/orders"
+       routerLinkActive="active"
+       class="nav-link">
+      My Orders
+    </a>
+    }
+
+    <!-- Admin navigation -->
+    @if (authService.isAuthenticated() &&
+    authService.userRole() === 'Admin') {
+
+    <a routerLink="/admin/dashboard"
+       routerLinkActive="active"
+       class="nav-link">
+      Dashboard
+    </a>
+
+    <a routerLink="/admin/inventory"
+       routerLinkActive="active"
+       class="nav-link">
       Inventory
     </a>
+    }
+
+    <!-- Authenticated user -->
+    @if (authService.isAuthenticated()) {
+
+    <span class="text-light small">
+      Welcome, {{ authService.currentUser()?.fullName }}
+    </span>
+
+    <button type="button"
+            class="btn btn-outline-light btn-sm"
+            (click)="logout()">
+      Logout
+    </button>
+    }
 
   </nav>
 </header>
 
-<!-- Routed Components -->
-<router-outlet></router-outlet>
+<!-- Main Content -->
+<main>
+  <router-outlet></router-outlet>
+</main>

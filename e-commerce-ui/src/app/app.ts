@@ -8,7 +8,9 @@ import {
 import { CommonModule } from '@angular/common';
 
 import {
+  Router,
   RouterLink,
+  RouterLinkActive,
   RouterOutlet
 } from '@angular/router';
 
@@ -23,6 +25,7 @@ import { NotificationService } from './services/notification.service';
   imports: [
     CommonModule,
     RouterLink,
+    RouterLinkActive,
     RouterOutlet
   ],
   templateUrl: './app.html',
@@ -31,14 +34,10 @@ import { NotificationService } from './services/notification.service';
 export class App implements OnInit {
 
   private healthService = inject(HealthService);
+  private router = inject(Router);
 
-  // Available inside app.html
   authService = inject(AuthService);
-
-  // Global loading state
   globalLoading = inject(GlobalLoadingService);
-
-  // Application notifications
   notifications = inject(NotificationService);
 
   title = 'E-Commerce Application';
@@ -48,9 +47,8 @@ export class App implements OnInit {
 
   ngOnInit(): void {
 
-    // Check API connection
     this.healthService.checkApi().subscribe({
-      next: (response) => {
+      next: response => {
         this.apiStatus = response.status;
       },
       error: () => {
@@ -58,15 +56,19 @@ export class App implements OnInit {
       }
     });
 
-    // Check Database connection
     this.healthService.checkDatabase().subscribe({
-      next: (response) => {
+      next: response => {
         this.databaseStatus = response.status;
       },
       error: () => {
         this.databaseStatus = 'Database connection failed';
       }
     });
+  }
 
+  logout(): void {
+    this.authService.logout();
+
+    this.router.navigate(['/login']);
   }
 }

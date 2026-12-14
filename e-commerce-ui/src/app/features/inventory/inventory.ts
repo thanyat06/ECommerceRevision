@@ -1,3 +1,4 @@
+
 import {
   Component,
   ChangeDetectionStrategy,
@@ -19,7 +20,10 @@ import { InventoryService } from '../../services/inventory.service';
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule
+  ],
   templateUrl: './inventory.html',
   styleUrl: './inventory.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,6 +33,7 @@ export class InventoryComponent {
   private fb = inject(FormBuilder);
 
   constructor(public inventoryService: InventoryService) {
+
     effect(() => {
       this.refreshVersion();
       this.loadInventory();
@@ -42,11 +47,13 @@ export class InventoryComponent {
   refreshVersion = signal(0);
 
   filteredInventory = computed(() => {
+
     const inventory = this.inventoryService.inventory();
     const search = this.searchTerm().toLowerCase();
     const lowStock = this.lowStockOnly();
 
     return inventory.filter(item => {
+
       const matchesSearch =
         item.productName.toLowerCase().includes(search) ||
         item.categoryName.toLowerCase().includes(search);
@@ -64,13 +71,29 @@ export class InventoryComponent {
   );
 
   adjustmentForm = this.fb.group({
-    productId: [0, Validators.required],
-    quantityChange: [0, [Validators.required, Validators.min(1)]],
-    reason: ['', [
-      Validators.required,
-      Validators.minLength(3),
-      Validators.maxLength(250)
-    ]]
+
+    productId: [
+      null as number | null,
+      Validators.required
+    ],
+
+    quantityChange: [
+      null as number | null,
+      [
+        Validators.required,
+        Validators.pattern(/^-?[1-9]\d*$/)
+      ]
+    ],
+
+    reason: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(250)
+      ]
+    ]
+
   });
 
   loadInventory(): void {
@@ -90,6 +113,7 @@ export class InventoryComponent {
   }
 
   submitAdjustment(): void {
+
     if (this.adjustmentForm.invalid) {
       this.adjustmentForm.markAllAsTouched();
       return;
@@ -97,22 +121,42 @@ export class InventoryComponent {
 
     const formValue = this.adjustmentForm.getRawValue();
 
+    const productId = formValue.productId;
+    const quantityChange = formValue.quantityChange;
+
+    if (productId === null || quantityChange === null) {
+      return;
+    }
+
     this.inventoryService.adjustStock(
-      formValue.productId!,
+      productId,
       {
-        quantityChange: formValue.quantityChange!,
+        quantityChange,
         reason: formValue.reason!
       }
     ).subscribe({
+
       next: () => {
+
         this.adjustmentForm.reset({
-          productId: 0,
-          quantityChange: 0,
+          productId: null,
+          quantityChange: null,
           reason: ''
         });
 
         this.refresh();
+      },
+
+      error: error => {
+
+        this.inventoryService.error.set(
+          error.error?.message ||
+          error.error ||
+          'Unable to update stock.'
+        );
+
       }
+
     });
   }
 }

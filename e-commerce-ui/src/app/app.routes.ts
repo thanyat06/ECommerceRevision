@@ -12,6 +12,7 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
 
+  // Public products
   {
     path: 'products',
     loadComponent: () =>
@@ -19,6 +20,7 @@ export const routes: Routes = [
         .then(m => m.ProductList)
   },
 
+  // Public categories
   {
     path: 'categories',
     loadComponent: () =>
@@ -26,6 +28,7 @@ export const routes: Routes = [
         .then(m => m.CategoryList)
   },
 
+  // Login
   {
     path: 'login',
     loadComponent: () =>
@@ -33,6 +36,7 @@ export const routes: Routes = [
         .then(m => m.Login)
   },
 
+  // Registration
   {
     path: 'register',
     loadComponent: () =>
@@ -40,34 +44,7 @@ export const routes: Routes = [
         .then(m => m.Register)
   },
 
-  {
-    path: 'admin',
-    canActivate: [authGuard, roleGuard],
-    data: { role: 'Admin' },
-    children: [
-      {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./features/admin/admin-dashboard/admin-dashboard')
-            .then(m => m.AdminDashboard)
-      }
-    ]
-  },
-
-  {
-    path: 'customer',
-    canActivate: [authGuard, roleGuard],
-    data: { role: 'Customer' },
-    children: [
-      {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./features/customer-dashboard/customer-dashboard')
-            .then(m => m.CustomerDashboard)
-      }
-    ]
-  },
-
+  // Unauthorized
   {
     path: 'unauthorized',
     loadComponent: () =>
@@ -75,16 +52,27 @@ export const routes: Routes = [
         .then(m => m.Unauthorized)
   },
 
-  // Day 4 - Product Catalogue
+  // Customer dashboard
+  {
+    path: 'customer/dashboard',
+    loadComponent: () =>
+      import('./features/customer-dashboard/customer-dashboard')
+        .then(m => m.CustomerDashboard),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Customer'] }
+  },
+
+  // Customer product catalogue
   {
     path: 'catalogue',
     loadComponent: () =>
       import('./features/products/product-catalogue/product-catalogue')
         .then(m => m.ProductCatalogue),
-    canActivate: [authGuard]
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Customer'] }
   },
 
-  // Day 4 - Customer Cart
+  // Customer cart
   {
     path: 'cart',
     loadComponent: () =>
@@ -94,14 +82,17 @@ export const routes: Routes = [
     data: { roles: ['Customer'] }
   },
 
+  // Checkout
   {
-  path: 'checkout',
-  loadComponent: () =>
-    import('./features/checkout/checkout')
-      .then(m => m.CheckoutComponent),
-  canActivate: [authGuard, roleGuard],
-  data: { roles: ['Customer'] }
+    path: 'checkout',
+    loadComponent: () =>
+      import('./features/checkout/checkout')
+        .then(m => m.CheckoutComponent),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Customer'] }
   },
+
+  // Customer order history
   {
     path: 'orders',
     loadComponent: () =>
@@ -110,6 +101,8 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['Customer'] }
   },
+
+  // Customer order details
   {
     path: 'orders/:orderId',
     loadComponent: () =>
@@ -119,6 +112,7 @@ export const routes: Routes = [
     data: { roles: ['Customer'] }
   },
 
+  // Admin dashboard - actual statistics component
   {
     path: 'admin/dashboard',
     loadComponent: () =>
@@ -127,7 +121,8 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['Admin'] }
   },
-  
+
+  // Admin inventory
   {
     path: 'admin/inventory',
     loadComponent: () =>
@@ -136,7 +131,8 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['Admin'] }
   },
-  
+
+  // Unknown route
   {
     path: '**',
     redirectTo: 'products'

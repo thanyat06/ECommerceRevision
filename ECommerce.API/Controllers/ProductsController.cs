@@ -1,7 +1,7 @@
 using ECommerce.API.DTOs.Products;
 using ECommerce.API.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.AspNetCore.Authorization;
 namespace ECommerce.API.Controllers;
 
 [ApiController]
@@ -45,7 +45,7 @@ public class ProductsController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
-
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create(CreateProductDto dto)
     {
@@ -67,7 +67,7 @@ public class ProductsController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
-
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id, UpdateProductDto dto)
@@ -87,7 +87,7 @@ public class ProductsController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
-
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
